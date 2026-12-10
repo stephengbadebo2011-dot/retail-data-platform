@@ -1,0 +1,217 @@
+
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleans and organizes customer information from the raw customers table."
+    columns:
+      - name: customer_id
+        description: "Unique identifier assigned to each customer."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_name
+        description: "Full name of the customer."
+
+      - name: region
+        description: "Geographical region where the customer is located."
+
+      - name: segment
+        description: "Customer segment classification."
+
+      - name: signup_date
+        description: "Date the customer registered."
+
+  - name: stg_orders
+    description: "Cleans and organizes order information from the raw orders table."
+    columns:
+      - name: order_id
+        description: "Unique identifier assigned to each order."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_date
+        description: "Date the order was placed."
+
+      - name: customer_id
+        description: "Identifier linking the order to a customer."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+      - name: product_id
+        description: "Identifier linking the order to a product."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: quantity
+        description: "Number of units purchased in the order."
+
+      - name: unit_price
+        description: "Price of one unit of the product."
+
+      - name: discount_rate
+        description: "Discount rate applied to the order."
+
+      - name: total_amount
+        description: "Total monetary value of the order."
+
+      - name: order_status
+        description: "Current status of the order."
+
+      - name: sales_channel
+        description: "Channel through which the order was placed."
+
+  - name: stg_products
+    description: "Cleans and organizes product information from the raw products table."
+    columns:
+      - name: product_id
+        description: "Unique identifier assigned to each product."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: product_name
+        description: "Name of the product."
+
+      - name: category
+        description: "Category to which the product belongs."
+
+      - name: unit_price
+        description: "Standard selling price of the product."
+
+  - name: int_customer_orders
+    description: "Combines customer and order information to support customer-level sales analysis."
+    columns:
+      - name: order_id
+        description: "Unique identifier assigned to each order."
+
+      - name: customer_id
+        description: "Identifier linking the order to a customer."
+
+      - name: customer_name
+        description: "Name of the customer who placed the order."
+
+      - name: region
+        description: "Geographical region where the customer is located."
+
+      - name: total_amount
+        description: "Total monetary value of the order."
+
+      - name: order_status
+        description: "Current status of the order."
+
+  - name: int_order_products
+    description: "Combines order and product information to support product-level sales analysis."
+    columns:
+      - name: order_id
+        description: "Unique identifier assigned to each order."
+
+      - name: product_id
+        description: "Identifier linking the order to a product."
+
+      - name: product_name
+        description: "Name of the product included in the order."
+
+      - name: category
+        description: "Category to which the product belongs."
+
+      - name: quantity
+        description: "Number of units purchased in the order."
+
+      - name: total_amount
+        description: "Total monetary value of the order."
+
+      - name: order_status
+        description: "Current status of the order."
+
+  - name: mart_customer_performance
+    description: "Summarizes customer purchasing activity, total spending, and average order value to evaluate customer performance."
+    columns:
+      - name: customer_id
+        description: "Unique identifier assigned to each customer."
+
+      - name: customer_name
+        description: "Name of the customer."
+
+      - name: region
+        description: "Geographical region where the customer is located."
+
+      - name: segment
+        description: "Customer segment classification."
+
+      - name: total_orders
+        description: "Total number of completed orders placed by the customer."
+
+      - name: total_spent
+        description: "Total amount spent by the customer on completed orders."
+
+      - name: average_order_value
+        description: "Average monetary value of the customer's completed orders."
+      - name: first_order_date
+        description: "Date of the customer's first completed order."
+        
+      - name: last_order_date
+        description: "Date of the customer's most recent completed order."
+  - name: mart_monthly_sales
+    description: "Summarizes completed sales by month, including total orders, total sales, and average order value."
+    columns:
+      - name: sales_month
+        description: "Month in which the sales occurred."
+
+      - name: total_orders
+        description: "Total number of completed orders during the month."
+
+      - name: total_sales
+        description: "Total revenue generated from completed orders during the month."
+
+      - name: average_order_value
+        description: "Average monetary value of completed orders during the month."
+
+  - name: mart_product_performance
+    description: "Summarizes product sales performance, including units sold, total sales, and average order value."
+    columns:
+      - name: product_id
+        description: "Unique identifier assigned to each product."
+
+      - name: product_name
+        description: "Name of the product."
+
+      - name: category
+        description: "Category to which the product belongs."
+
+      - name: total_orders
+        description: "Total number of orders containing the product."
+
+      - name: units_sold
+        description: "Total number of units sold."
+
+      - name: total_sales
+        description: "Total revenue generated from the product."
+
+      - name: average_order_value
+        description: "Average monetary value of orders containing the product."
+
+  - name: mart_regional_sales
+    description: "Summarizes completed sales across customer regions, including total orders, total sales, and average order value."
+    columns:
+      - name: region
+        description: "Geographical region where customers are located."
+
+      - name: total_orders
+        description: "Total number of completed orders in the region."
+
+      - name: total_sales
+        description: "Total revenue generated from completed orders in the region."
+
+      - name: average_order_value
+        description: "Average monetary value of completed orders in the region."
